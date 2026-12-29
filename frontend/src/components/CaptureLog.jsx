@@ -12,10 +12,11 @@ const REVIEW_LABELS = { pending: 'Waiting for review', approved: 'Approved by fa
 export default function CaptureLog({ captures, imageBase }) {
   return (
     <Card title={`Camera log (${captures.length})`} flush>
-      <DataTable caption="Camera log" rows={captures} empty="The camera has not been used in this session." columns={[
+      <DataTable caption="Camera log" rows={captures} empty="No face has been checked in this session." columns={[
         { label: 'Time', render: (row) => formatTime(row.capturedAt) },
+        { label: 'Taken by', render: (row) => (row.isSelf ? 'Student' : 'Faculty') },
         { label: 'Result', render: (row) => OUTCOME_LABELS[row.outcome] },
-        { label: 'Student', render: (row) => row.studentName ?? (row.claimedStudentName ? `Presented as ${row.claimedStudentName}` : '–') },
+        { label: 'Student', render: (row) => row.studentName ?? (row.claimedStudentName ? `${row.isSelf ? 'Account of' : 'Presented as'} ${row.claimedStudentName}` : '–') },
         { label: 'Distance', align: 'end', render: (row) => row.distance?.toFixed(2) ?? '–' },
         { label: 'Review', render: (row) => REVIEW_LABELS[row.reviewStatus] ?? '–' },
         { label: 'Image', align: 'end', render: (row) => (row.hasImage ? <a href={`${imageBase}/${row.id}/image`} target="_blank" rel="noreferrer">View</a> : '–') },

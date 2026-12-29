@@ -91,7 +91,7 @@ export async function getPlatformOverview(semesterId = null) {
     ),
     queryOne(
       `SELECT COUNT(*) AS total, COALESCE(SUM(r.status = 'present'), 0) AS present, COUNT(DISTINCT ss.id) AS sessions,
-              COALESCE(SUM(r.method = 'face'), 0) AS byFace, COALESCE(SUM(r.method = 'manual' AND r.status = 'present'), 0) AS byManual ${scope}`, params,
+              COALESCE(SUM(r.method IN ('face', 'self')), 0) AS byFace, COALESCE(SUM(r.method = 'manual' AND r.status = 'present'), 0) AS byManual ${scope}`, params,
     ),
     query(
       `SELECT * FROM (SELECT ss.session_date AS date, COUNT(*) AS total, SUM(r.status = 'present') AS present ${scope}

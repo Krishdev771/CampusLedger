@@ -27,7 +27,12 @@ Base path: `/api`. Requests and responses use JSON unless noted.
 | `GET /upcoming` | Classes of the next seven days |
 | `GET /classes/:assignmentId/lectures?date=` | Closed lectures of a class |
 | `GET /lectures/:sessionId/classmates` | Students present: name and roll number |
+| `GET /check-in` | Whether self check-in is possible, and sessions already marked but still open |
+| `POST /check-in/scan` | `{ token }` from the QR code. Opens a three-minute window to verify the face |
+| `POST /check-in/:sessionId/verify` | Form data: `image`. Marks the signed-in student present if the face is theirs |
 | `POST /face-consent`, `DELETE /face-consent` | Give or withdraw consent. Withdrawing deletes face data |
+
+Self check-in errors: `QR_INVALID`, `QR_EXPIRED`, `SESSION_ENDED`, `FACE_NOT_ENROLLED`, `ALREADY_MARKED`, `MARKED_BY_FACULTY`, `CHECK_IN_EXPIRED`, `TOO_MANY_ATTEMPTS`, `RATE_LIMITED`. A student ID in the request is ignored.
 
 ## Faculty: `/faculty`
 
@@ -41,6 +46,7 @@ Limited to classes assigned to the signed-in faculty member.
 | `GET /sessions` | Filters: `subjectId, assignmentId, semesterId, status, from, to` |
 | `POST /sessions` | `{ assignmentId, scheduleId?, topic? }` |
 | `GET /sessions/:id` | Session, register and camera log |
+| `POST /sessions/:id/qr` | A new check-in code for an active session: `{ token, refreshSeconds }` |
 | `POST /sessions/:id/verify` | Form data: `image`, optional `studentId`. Returns the outcome |
 | `PUT /sessions/:id/records/:studentId` | `{ status, reason }`, manual entry or correction |
 | `POST /sessions/:id/close` | `{ dismissPending }`, marks the rest absent |

@@ -1,4 +1,5 @@
 // Shared by faculty and administrators; the services check who may do what.
+import { issueQrToken } from '../services/checkin.service.js';
 import * as sessions from '../services/session.service.js';
 import * as verification from '../services/verification.service.js';
 
@@ -39,6 +40,8 @@ export async function setRecord(req, res) {
 export async function verify(req, res) {
   res.json(await verification.verifyCapture(req.user, req.valid.params.sessionId, req.file.buffer, req.valid.body.studentId));
 }
+
+export const qrToken = async (req, res) => res.status(201).json(await issueQrToken(req.user, req.valid.params.sessionId));
 
 export async function review(req, res) {
   await verification.reviewVerification(req.user, req.valid.params.verificationId, req.valid.body);

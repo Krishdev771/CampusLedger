@@ -170,7 +170,8 @@ button.slot:hover { border-color: var(--navy-700); background: #f7f9fc; }
 /* Camera */
 .camera { display: grid; gap: 12px; }
 .camera-view { display: grid; place-items: center; aspect-ratio: 4 / 3; max-height: 420px; width: 100%; overflow: hidden; border-radius: var(--radius); background: #1b2436; color: #d3dcec; }
-.camera-view video { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
+.camera-view video { width: 100%; height: 100%; object-fit: contain; }
+.camera-view video.mirrored { transform: scaleX(-1); }
 .camera-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .capture-review { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 16px; padding: 16px 20px; }
 .capture-review + .capture-review { border-top: 1px solid var(--line); }
@@ -204,3 +205,21 @@ button.slot:hover { border-color: var(--navy-700); background: #f7f9fc; }
   .capture-review { grid-template-columns: 110px minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: no-preference) { .button, .navigation a { transition: background-color 120ms; } }
+
+/* Self check-in */
+.qr-screen { display: grid; gap: 14px; justify-items: center; background: #fff; text-align: center; }
+.qr-holder { display: grid; place-items: center; width: min(100%, 380px); aspect-ratio: 1; }
+.qr-code { display: block; width: 100%; height: 100%; }
+.qr-timer { width: min(100%, 380px); height: 6px; border-radius: 3px; background: #e6e9ef; overflow: hidden; }
+.qr-timer span { display: block; height: 100%; background: var(--navy-700); }
+.qr-status { display: flex; justify-content: space-between; width: min(100%, 380px); }
+.qr-screen:fullscreen { align-content: center; font-size: 1.5rem; }
+.qr-screen:fullscreen .qr-holder { width: min(90vw, 66vh); }
+.steps { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; color: var(--muted); }
+.steps [aria-current] { color: var(--navy-900); font-weight: 600; }
+.check-in { max-width: 620px; }
+.check-in-lecture { display: flex; justify-content: space-between; gap: 12px; }
+.countdown { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.check-in-done { display: grid; gap: 12px; justify-items: start; }
+.scan-frame { position: absolute; width: 55%; aspect-ratio: 1; max-height: 75%; border: 3px solid #fff; border-radius: 12px; }
+.camera-view { position: relative; }

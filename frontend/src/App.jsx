@@ -12,6 +12,7 @@ const StudentOverview = lazy(() => import('./pages/student/StudentOverview.jsx')
 const AttendanceHistory = lazy(() => import('./pages/student/AttendanceHistory.jsx'));
 const Classmates = lazy(() => import('./pages/student/Classmates.jsx'));
 const UpcomingClasses = lazy(() => import('./pages/student/UpcomingClasses.jsx'));
+const SelfAttendance = lazy(() => import('./pages/student/SelfAttendance.jsx'));
 const Profile = lazy(() => import('./pages/student/Profile.jsx'));
 const Today = lazy(() => import('./pages/faculty/Today.jsx'));
 const Classes = lazy(() => import('./pages/faculty/Classes.jsx'));
@@ -44,6 +45,7 @@ export default function App() {
 
           <Route path="/student" element={<ProtectedRoute role="student" />}>
             <Route index element={<StudentOverview />} />
+            <Route path="check-in" element={<SelfAttendance />} />
             <Route path="attendance" element={<AttendanceHistory />} />
             <Route path="classmates" element={<Classmates />} />
             <Route path="schedule" element={<UpcomingClasses />} />

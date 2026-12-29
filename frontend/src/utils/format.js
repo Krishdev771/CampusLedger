@@ -10,4 +10,4 @@ export const formatTime = (value) => (value.length > 10 ? value.slice(11, 16) : 
 export const formatPercent = (value) => (value == null ? 'No classes' : `${value}%`);
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const sectionLabel = (item) => `${item.courseCode} Year ${item.studyYear} ${item.sectionName ?? item.name}`;
-export const METHOD_LABELS = { face: 'Face verified', manual: 'Faculty entry', system: 'Not recorded' };
+export const METHOD_LABELS = { face: 'Face verified', self: 'Self check-in', manual: 'Faculty entry', system: 'Not recorded' };

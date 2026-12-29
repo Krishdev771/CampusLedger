@@ -25,7 +25,7 @@ export default function PendingReviews({ captures, roster, onReviewed }) {
           {item.hasImage ? <img src={`/api/faculty/verifications/${item.id}/image`} alt={`Capture at ${formatTime(item.capturedAt)}`} /> : <span className="muted">Image deleted</span>}
           <div>
             <strong>{OUTCOME_LABELS[item.outcome]} at {formatTime(item.capturedAt)}</strong>
-            {item.claimedStudentName && <span>Presented as {item.claimedStudentName}</span>}
+            {item.claimedStudentName && <span>{item.isSelf ? 'Self check-in from the account of' : 'Presented as'} {item.claimedStudentName}</span>}
             <span className="actions">
               <button type="button" className="button small" onClick={() => setApproving(item)}>Mark a student present</button>
               <button type="button" className="button small" disabled={busy} onClick={() => run(() => review(item.id, { action: 'dismiss' }))}>Dismiss</button>

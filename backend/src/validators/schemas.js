@@ -38,6 +38,7 @@ export const sessionsQuery = z.object({
   status: optional(z.enum(['active', 'closed', 'cancelled'])), from: optional(date), to: optional(date), ...paging,
 });
 export const verifyBody = z.object({ studentId: optional(id) });
+export const scanBody = z.object({ token: z.string().trim().min(1, 'Scan a code').max(200) });
 export const recordBody = z.object({ status: z.enum(['present', 'absent']), reason });
 export const closeBody = z.object({ dismissPending: z.boolean().default(false) });
 export const reviewBody = z.discriminatedUnion('action', [

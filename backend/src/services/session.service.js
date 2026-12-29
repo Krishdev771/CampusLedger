@@ -86,16 +86,18 @@ export async function getRoster(session) {
   return query(
     `SELECT st.user_id AS studentId, st.roll_number AS rollNumber, u.full_name AS fullName,
             r.id AS recordId, r.status, r.method, r.marked_at AS markedAt, r.verification_id AS verificationId,
+            ci.scanned_at AS scannedAt, COALESCE(ci.failed_attempts, 0) AS failedAttempts,
             (SELECT COUNT(*) FROM face_templates t WHERE t.student_id = st.user_id) AS faceSamples,
             (SELECT ac.reason FROM attendance_corrections ac WHERE ac.record_id = r.id ORDER BY ac.id DESC LIMIT 1) AS lastReason
      FROM students st
      JOIN users u ON u.id = st.user_id
      LEFT JOIN attendance_records r ON r.student_id = st.user_id AND r.session_id = ?
+     LEFT JOIN self_check_ins ci ON ci.student_id = st.user_id AND ci.session_id = ?
      WHERE (r.id IS NOT NULL OR (u.is_active = 1 AND EXISTS (
              SELECT 1 FROM student_subject_enrolments e WHERE e.student_id = st.user_id AND e.assignment_id = ?)))
        ${enrolledFilter}
      ORDER BY st.roll_number`,
-    [session.id, session.assignmentId],
+    [session.id, session.id, session.assignmentId],
   );
 }
 
@@ -180,6 +182,7 @@ export async function closeSession(actor, sessionId, { dismissPending }) {
       [sessionId, actor.id, sessionId, session.assignment_id], conn,
     );
     await query("UPDATE attendance_sessions SET status = 'closed', ended_at = NOW() WHERE id = ?", [sessionId], conn);
+    await query('DELETE FROM session_qr_tokens WHERE session_id = ?', [sessionId], conn);
   });
 }
 
@@ -190,6 +193,7 @@ export async function cancelSession(actor, sessionId) {
     const session = await lockSession(sessionId, conn);
     if (session.status !== 'active') throw conflict('Only an active session can be cancelled.');
     await query("UPDATE attendance_sessions SET status = 'cancelled', ended_at = NOW() WHERE id = ?", [sessionId], conn);
+    await query('DELETE FROM session_qr_tokens WHERE session_id = ?', [sessionId], conn);
   });
 }
 

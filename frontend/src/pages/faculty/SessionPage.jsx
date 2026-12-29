@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CaptureLog from '../../components/CaptureLog.jsx';
 import { Loaded } from '../../components/Feedback.jsx';
-import { Figures } from '../../components/Layout.jsx';
+import { Figures, Tabs } from '../../components/Layout.jsx';
 import { ConfirmModal } from '../../components/Modal.jsx';
 import SessionHeader from '../../components/SessionHeader.jsx';
 import SessionRegister from '../../components/SessionRegister.jsx';
 import { useApi } from '../../hooks/useApi.js';
+import { usePolling } from '../../hooks/usePolling.js';
 import { facultyApi } from '../../services/faculty.service.js';
 import PendingReviews from './PendingReviews.jsx';
+import QrPanel from './QrPanel.jsx';
 import VerificationPanel from './VerificationPanel.jsx';
 
 export default function SessionPage() {
@@ -16,6 +18,8 @@ export default function SessionPage() {
   const navigate = useNavigate();
   const state = useApi(() => facultyApi.session(id), [id]);
   const [dialog, setDialog] = useState(null);
+  const [mode, setMode] = useState('qr');
+  usePolling(state.refresh, 3000, state.data?.session.status === 'active');
   const mark = async (...args) => state.setData(await facultyApi.setRecord(...args));
 
   return (
@@ -34,13 +38,16 @@ export default function SessionPage() {
             </SessionHeader>
             <div className="stack">
               <Figures items={active
-                ? [['Present', present], ['Not marked yet', unmarked], ['Waiting for review', pending]]
+                ? [['Enrolled', roster.length], ['Present', present], ['Not marked yet', unmarked], ['Waiting for review', pending]]
                 : [['Present', present], ['Absent', roster.length - present - unmarked], ['On the register', roster.length]]} />
               {active ? (
                 <div className="columns even">
                   <div className="stack">
-                    <VerificationPanel sessionId={id} roster={roster} onVerified={state.reload} />
-                    <PendingReviews captures={captures} roster={roster} onReviewed={state.reload} />
+                    <div className="mode-tabs"><Tabs items={[['qr', 'QR check-in'], ['camera', 'Faculty camera']]} value={mode} onChange={setMode} /></div>
+                    {mode === 'qr'
+                      ? <QrPanel session={session} present={present} total={roster.length} />
+                      : <VerificationPanel sessionId={id} roster={roster} onVerified={state.refresh} />}
+                    <PendingReviews captures={captures} roster={roster} onReviewed={state.refresh} />
                   </div>
                   {register}
                 </div>

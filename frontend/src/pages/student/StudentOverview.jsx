@@ -39,7 +39,9 @@ export default function StudentOverview() {
   const upcoming = useApi(studentApi.upcoming, []);
   return (
     <>
-      <PageHeader title="Attendance overview" description="Based on lectures whose attendance has been closed by faculty." />
+      <PageHeader title="Attendance overview" description="Based on lectures whose attendance has been closed by faculty.">
+        <Link className="button primary" to="/student/check-in">Mark attendance</Link>
+      </PageHeader>
       <Filters values={filters} onChange={setFilters}
         fields={[{ name: 'semesterId', label: 'Semester', type: 'select', options: (semesters.data ?? []).map((item) => [item.id, item.name]) }]} />
       <div className="stack">

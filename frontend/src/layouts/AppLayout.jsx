@@ -5,7 +5,7 @@ import { ErrorNotice, Loading } from '../components/Feedback.jsx';
 import { useAction } from '../hooks/useAction.js';
 
 const NAVIGATION = {
-  student: [['/student', 'Overview'], ['/student/attendance', 'My attendance'], ['/student/classmates', 'Who was present'], ['/student/schedule', 'Upcoming classes'], ['/student/profile', 'Profile']],
+  student: [['/student', 'Overview'], ['/student/check-in', 'Mark attendance'], ['/student/attendance', 'My attendance'], ['/student/classmates', 'Who was present'], ['/student/schedule', 'Upcoming classes'], ['/student/profile', 'Profile']],
   faculty: [['/faculty', 'Today'], ['/faculty/classes', 'My classes'], ['/faculty/sessions', 'Attendance records'], ['/faculty/timetable', 'Timetable']],
   admin: [['/admin', 'Overview'], ['/admin/people', 'People'], ['/admin/academics', 'Academic structure'], ['/admin/classes', 'Classes and faculty'], ['/admin/timetable', 'Timetable'], ['/admin/attendance', 'Attendance records'], ['/admin/settings', 'Settings']],
 };

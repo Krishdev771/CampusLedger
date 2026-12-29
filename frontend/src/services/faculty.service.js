@@ -10,6 +10,7 @@ export const facultyApi = {
   startSession: (body) => http.post('/faculty/sessions', body),
   closeSession: (id, dismissPending = false) => http.post(`/faculty/sessions/${id}/close`, { dismissPending }),
   cancelSession: (id) => http.post(`/faculty/sessions/${id}/cancel`),
+  qrToken: (id) => http.post(`/faculty/sessions/${id}/qr`),
   verify: (id, blob, studentId) => postImage(`/faculty/sessions/${id}/verify`, blob, { studentId }),
   setRecord: (id, studentId, body) => http.put(`/faculty/sessions/${id}/records/${studentId}`, body),
   review: (verificationId, body) => http.post(`/faculty/verifications/${verificationId}/review`, body),

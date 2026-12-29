@@ -15,7 +15,8 @@ const MESSAGES = {
   ambiguous: 'The face is too close to more than one student. Saved for review.',
 };
 
-async function decide(image, assignmentId, claimedStudentId) {
+/** Shared by faculty scans and student self check-in. */
+export async function decide(image, assignmentId, claimedStudentId) {
   const analysis = await analyseFace(image);
   if (analysis.problem) return { outcome: analysis.problem, studentId: null, distance: null };
   const [candidates, settings] = await Promise.all([getClassCandidates(assignmentId), getSettings()]);
@@ -95,7 +96,8 @@ export async function verifyCapture(faculty, sessionId, image, claimedStudentId 
 export const listVerifications = (sessionId) => query(
   `SELECT v.id, v.outcome, v.distance, v.review_status AS reviewStatus, v.captured_at AS capturedAt,
           v.image_file IS NOT NULL AS hasImage, v.student_id AS studentId, u.full_name AS studentName,
-          v.claimed_student_id AS claimedStudentId, cu.full_name AS claimedStudentName
+          v.claimed_student_id AS claimedStudentId, cu.full_name AS claimedStudentName,
+          COALESCE(v.captured_by = v.claimed_student_id, 0) AS isSelf
    FROM camera_verifications v
    LEFT JOIN users u ON u.id = v.student_id
    LEFT JOIN users cu ON cu.id = v.claimed_student_id

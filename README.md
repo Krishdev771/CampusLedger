@@ -85,8 +85,18 @@ Decisions are made on the server, so a modified browser cannot claim a match. Th
 
 To use another recognition technology, replace `backend/src/services/face/faceEngine.js` and keep its `analyseFace` function.
 
+### How students mark their own attendance
+
+1. Faculty start a session. The page shows a QR code that is replaced every 30 seconds.
+2. The student signs in on their phone, opens **Mark attendance** and scans it. The server checks the code, the session and the student's enrolment in the class, then opens a three-minute window for that student.
+3. The student's face is compared with the class, as above. It must match the **signed-in** student, whatever the request says.
+4. The faculty page updates every three seconds: who is present, who has scanned, and whose face check failed.
+
+After five failed matches a student has to speak to faculty. The latest failed capture waits for faculty review. A picture of a successful check-in is not stored. Only hashes of the codes are stored, and a code is no use without a matching face.
+
 ### Limits of face verification
 
+- Self check-in makes misuse harder, but does not prevent it. A code can be photographed and sent to someone within its 30 seconds, and nothing proves that a phone is in the room. Faculty should compare the count with the people present.
 - There is no liveness detection. A good photo or video held up to the camera could pass, so faculty must watch the camera.
 - Accuracy depends on lighting and camera, and face models can be less accurate for some groups of people. Test with your own students before relying on it, and keep manual review available.
 - Biometric data is regulated in many countries. Check the law and your institution's policy before real use.
@@ -160,6 +170,16 @@ npm run dev
 
 Open http://localhost:5173. The API runs on port 4000.
 
+### Use it from a phone
+
+Phones allow the camera only on a secure address, so start the app with HTTPS instead:
+
+```bash
+npm run dev:phone
+```
+
+Open the **Network** address it prints, such as `https://192.168.1.10:5173`, on the computer and on the phone. Both must be on the same Wi-Fi. The certificate is self-signed, so each browser shows a warning once; continue past it only for this address. Everyone on that network can reach the login page while this runs. Some campus and guest networks block devices from reaching each other; a phone hotspot usually works.
+
 ### Configuration
 
 All settings are in `backend/.env` and described in [`backend/.env.example`](backend/.env.example).
@@ -186,6 +206,10 @@ These exist only after `npm run db:seed`, which refuses to run in production. Th
 | Student | `aarav.mehta@campusledger.test` |
 
 The sample people are invented and have no face data. Their past attendance is stored as manual entries.
+
+### Update an existing installation
+
+Run `npm run setup` and `npm run db:migrate`. Migrations only add what is new and keep existing records.
 
 ### Try the camera workflow
 

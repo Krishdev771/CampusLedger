@@ -19,6 +19,7 @@ router.post('/sessions', validate({ body: startSessionBody }), sessions.start);
 router.get('/sessions/:sessionId', validate(params('sessionId')), sessions.detail);
 router.post('/sessions/:sessionId/close', validate({ ...params('sessionId'), body: closeBody }), sessions.close);
 router.post('/sessions/:sessionId/cancel', validate(params('sessionId')), sessions.cancel);
+router.post('/sessions/:sessionId/qr', validate(params('sessionId')), sessions.qrToken);
 router.post('/sessions/:sessionId/verify', uploadImage, validate({ ...params('sessionId'), body: verifyBody }), sessions.verify);
 router.put('/sessions/:sessionId/records/:studentId', validate({ ...params('sessionId', 'studentId'), body: recordBody }), sessions.setRecord);
 

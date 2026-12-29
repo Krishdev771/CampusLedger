@@ -7,6 +7,8 @@ import { FormModal } from './Modal.jsx';
 
 function recordedText(row) {
   if (row.status) return `${METHOD_LABELS[row.method]}, ${formatTime(row.markedAt)}`;
+  if (row.failedAttempts) return `Self check-in failed ${row.failedAttempts}×`;
+  if (row.scannedAt) return 'Scanned, verifying face';
   return row.faceSamples < 3 ? 'Face not enrolled' : '';
 }
 
