@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Captured images (private student data)
+backend/storage/
+
+# Build output and logs
+dist/
+coverage/
+*.log
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
