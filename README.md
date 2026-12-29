@@ -168,6 +168,7 @@ All settings are in `backend/.env` and described in [`backend/.env.example`](bac
 | --- | --- |
 | `PORT` | API port |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL connection |
+| `DB_SSL` | `true` to use TLS, needed when MySQL is on another machine |
 | `DB_TIMEZONE` | Time zone for class dates, for example `+05:30` |
 | `SESSION_HOURS` | Length of a login |
 | `COOKIE_SECURE` | `true` when served over HTTPS |

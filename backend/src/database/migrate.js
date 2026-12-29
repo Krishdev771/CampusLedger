@@ -12,8 +12,8 @@ export async function migrate({ reset = false, log = console.log } = {}) {
   if (reset && env.nodeEnv === 'production') {
     throw new Error('Refusing to reset a production database.');
   }
-  const { host, port, user, password, database } = env.db;
-  const conn = await mysql.createConnection({ host, port, user, password, multipleStatements: true });
+  const { database, timezone, ...connection } = env.db;
+  const conn = await mysql.createConnection({ ...connection, multipleStatements: true });
   try {
     const name = mysql.escapeId(database);
     if (reset) await conn.query(`DROP DATABASE IF EXISTS ${name}`);
