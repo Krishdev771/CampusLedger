@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CameraCapture from '../../components/CameraCapture.jsx';
 import { ErrorNotice, Loaded, Notice } from '../../components/Feedback.jsx';
+import Icon from '../../components/Icon.jsx';
 import { Card, PageHeader } from '../../components/Layout.jsx';
 import QrScanner from '../../components/QrScanner.jsx';
 import { useAction } from '../../hooks/useAction.js';
@@ -21,14 +22,16 @@ function Countdown({ until, onEnd }) {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => { if (!left) onEnd(); }, [left, onEnd]);
-  return <span className="countdown">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} left</span>;
+  return <span className="countdown"><Icon name="clock" size={16} />{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} left</span>;
 }
 
 function Steps({ current }) {
   return (
     <ol className="steps">
       {['Scan the code', 'Verify your face', 'Done'].map((label, index) => (
-        <li key={label} className={index < current ? 'is-done' : undefined} aria-current={index === current ? 'step' : undefined}>{label}</li>
+        <li key={label} className={index < current ? 'is-done' : undefined} aria-current={index === current ? 'step' : undefined}>
+          <span className="step-mark">{index < current ? <Icon name="check" size={16} /> : index + 1}</span>{label}
+        </li>
       ))}
     </ol>
   );
@@ -133,10 +136,11 @@ export default function SelfAttendance() {
                 )}
                 {marked && (
                   <div className="check-in-done" role="status">
+                    <span className="done-mark"><Icon name="check" size={38} /></span>
                     <h2>Attendance marked</h2>
                     <p><strong>{result.lecture.subjectCode} {result.lecture.subjectName}</strong><br />{sectionLabel(result.lecture)}, {formatDate(result.lecture.sessionDate)}</p>
                     <p className="muted">Your percentage and history update when {result.lecture.facultyName} closes the session.</p>
-                    <Link className="button" to="/student">Go to overview</Link>
+                    <Link className="button primary" to="/student">Go to overview</Link>
                   </div>
                 )}
               </Card>

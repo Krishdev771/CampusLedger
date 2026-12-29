@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { StatusBadge } from '../../components/Attendance.jsx';
+import { Person } from '../../components/Avatar.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import { Empty, Loaded } from '../../components/Feedback.jsx';
 import Filters from '../../components/Filters.jsx';
-import { Card, Figures, PageHeader } from '../../components/Layout.jsx';
+import { Card, PageHeader } from '../../components/Layout.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { studentApi } from '../../services/student.service.js';
 import { formatDate, formatTime, formatWeekday } from '../../utils/format.js';
@@ -41,7 +42,7 @@ export default function Classmates() {
           { name: 'class', label: 'Subject', type: 'select', options: subjects.map((item) => [item.assignmentId, `${item.subjectCode} ${item.subjectName}`]) },
           { name: 'date', label: 'Date', type: 'date' },
         ]} />
-      {!classId && !sessionId ? <Card><Empty>Select a subject to see its lectures.</Empty></Card> : (
+      {!classId && !sessionId ? <Card><Empty icon="book">Select a subject to see its lectures.</Empty></Card> : (
         <div className="columns">
           <Card title={classmates.data ? 'Students present' : 'Lecture'} flush>
             {!sessionId && <Empty>Select a lecture from the list.</Empty>}
@@ -50,13 +51,13 @@ export default function Classmates() {
                 {({ lecture, students }) => (
                   <>
                     <div className="card-body">
-                      <p><strong>{lecture.subjectCode} {lecture.subjectName}</strong>, {formatWeekday(lecture.sessionDate)} {formatDate(lecture.sessionDate)} at {formatTime(lecture.startedAt)}, {lecture.facultyName}</p>
-                      <Figures items={[['Present', lecture.present], ['Enrolled', lecture.enrolled]]} />
+                      <p><strong>{lecture.subjectCode} {lecture.subjectName}</strong><br />{formatWeekday(lecture.sessionDate)} {formatDate(lecture.sessionDate)} at {formatTime(lecture.startedAt)}, {lecture.facultyName}</p>
+                      <p className="lecture-count"><strong>{lecture.present}</strong> of {lecture.enrolled} students present</p>
                     </div>
                     <DataTable caption="Students present" rows={students} rowKey={(row) => row.rollNumber} empty="Nobody was marked present in this lecture."
                       columns={[
-                        { label: 'Roll number', render: (row) => row.rollNumber },
-                        { label: 'Name', render: (row) => <>{row.fullName}{row.isMe ? ' (you)' : ''}</> },
+                        { label: 'Name', render: (row) => <Person name={`${row.fullName}${row.isMe ? ' (you)' : ''}`} /> },
+                        { label: 'Roll number', align: 'end', render: (row) => row.rollNumber },
                       ]} />
                   </>
                 )}

@@ -1,8 +1,20 @@
-export const Loading = () => <p className="feedback" role="status">Loading…</p>;
-export const Empty = ({ children }) => <p className="feedback">{children}</p>;
+import Icon from './Icon.jsx';
 
+export const Loading = () => (
+  <div className="skeleton" role="status">
+    <span className="visually-hidden">Loading…</span>
+    <i /><i /><i />
+  </div>
+);
+export const Empty = ({ children, icon = 'inbox' }) => <div className="empty"><span><Icon name={icon} size={24} /></span><p>{children}</p></div>;
+
+const NOTICE_ICONS = { info: 'info', success: 'check', error: 'alert' };
 export function Notice({ tone = 'info', children }) {
-  return <div className={`notice notice-${tone}`} role={tone === 'error' ? 'alert' : 'status'}>{children}</div>;
+  return (
+    <div className={`notice notice-${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
+      <Icon name={NOTICE_ICONS[tone]} size={18} /><div>{children}</div>
+    </div>
+  );
 }
 
 export const ErrorNotice = ({ error }) => (error ? <Notice tone="error">{error.message}</Notice> : null);

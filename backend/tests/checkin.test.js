@@ -58,6 +58,7 @@ test('invalid and expired codes are rejected', async () => {
   assert.equal(code(await scan(aarav, '')), 'VALIDATION_ERROR');
   const token = await issue();
   await app.query('UPDATE session_qr_tokens SET expires_at = NOW(3) - INTERVAL 1 SECOND');
+  await issue(); // the next code must not turn "expired" into "invalid"
   const res = await scan(aarav, token);
   assert.deepEqual([res.status, code(res)], [410, 'QR_EXPIRED']);
 });

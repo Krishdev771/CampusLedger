@@ -23,7 +23,7 @@ function SettingsForm({ initial }) {
     setSaved(await run(async () => setValues(await adminApi.saveSettings(body))));
   };
   return (
-    <form onSubmit={submit} style={{ maxWidth: 520 }}>
+    <form onSubmit={submit} className="form-narrow">
       <div className="form-grid">
         {FIELDS.map((field) => (
           <Field key={field.name} type="number" {...field} value={values[field.name]}

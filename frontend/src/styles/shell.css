@@ -1,0 +1,35 @@
+/* Sidebar on wide screens, top bar with a drawer on small ones */
+.shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 1.13rem; font-weight: 680; letter-spacing: -0.015em; color: #fff; }
+.brand img { border-radius: 9px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22); }
+.sidebar { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 28px; padding: 24px 14px 16px; overflow-y: auto; background: var(--navy-900); color: #fff; }
+.sidebar > .brand { padding: 0 10px; }
+.sidebar nav { display: grid; gap: 4px; align-content: start; flex: 1; }
+.sidebar a, .account button { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 8px 12px; border: 0; border-radius: var(--radius-s); background: none; color: #c3cfe4; font-weight: 520; text-align: start; text-decoration: none; }
+.sidebar a:hover, .account button:hover:not(:disabled) { background: rgb(255 255 255 / 0.08); color: #fff; }
+.sidebar a.active { background: #fff; color: var(--navy-900); font-weight: 620; }
+.sidebar a.active .icon { color: var(--accent); }
+.sidebar :focus-visible, .topbar :focus-visible { outline-color: #fff; }
+.account { display: grid; gap: 2px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / 0.14); }
+.account .person { padding: 0 10px 10px; }
+.account .person small { color: #a9b8d3; }
+.account .avatar { background: #dfe8f9; }
+.account a, .account button { min-height: 38px; font-size: 0.93rem; }
+.topbar { display: none; }
+main { width: 100%; max-width: 1360px; margin-inline: auto; padding: 36px 40px 56px; }
+.skip-link { position: absolute; left: -999px; z-index: 30; padding: 8px 16px; background: #fff; }
+.skip-link:focus { left: 8px; top: 8px; }
+
+@media (max-width: 1240px) { .shell { grid-template-columns: 232px minmax(0, 1fr); } main { padding-inline: 28px; } }
+@media (max-width: 960px) {
+  .shell { display: block; }
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--navy-900); }
+  .topbar .icon-button { color: #fff; }
+  .topbar .icon-button:hover { background: rgb(255 255 255 / 0.1); }
+  .topbar .brand img { width: 28px; height: 28px; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 25; width: min(290px, 84vw); visibility: hidden; transform: translateX(-100%); }
+  .sidebar.is-open { visibility: visible; transform: none; box-shadow: var(--shadow-raised); }
+  .scrim { position: fixed; inset: 0; z-index: 22; background: rgb(13 27 54 / 0.5); }
+  main { padding: 24px 16px 48px; }
+}
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) { .sidebar { transition: transform 180ms ease-out, visibility 180ms; } }

@@ -1,8 +1,9 @@
+import ClassAgenda from '../../components/ClassAgenda.jsx';
 import { Empty, Loaded } from '../../components/Feedback.jsx';
 import { Card, PageHeader } from '../../components/Layout.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { studentApi } from '../../services/student.service.js';
-import { formatDate, formatTime, formatWeekday } from '../../utils/format.js';
+import { formatDate, formatWeekday } from '../../utils/format.js';
 
 export default function UpcomingClasses() {
   const upcoming = useApi(studentApi.upcoming, []);
@@ -12,22 +13,17 @@ export default function UpcomingClasses() {
       <Loaded state={upcoming}>
         {(items) => {
           const dates = [...new Set(items.map((item) => item.date))];
-          if (!dates.length) return <Card><Empty>No classes in the next seven days.</Empty></Card>;
+          if (!dates.length) return <Card><Empty icon="calendar">No classes in the next seven days.</Empty></Card>;
           return (
             <div className="stack">
-              {dates.map((date) => (
-                <Card key={date} title={`${formatWeekday(date)}, ${formatDate(date)}`} flush>
-                  <div className="agenda">
-                    {items.filter((item) => item.date === date).map((item) => (
-                      <div key={item.id}>
-                        <span className="time">{formatTime(item.startTime)} to {formatTime(item.endTime)}</span>
-                        <span><strong>{item.subjectCode}</strong> {item.subjectName}</span>
-                        <span className="muted">{item.room}, {item.facultyName}</span>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              ))}
+              {dates.map((date) => {
+                const classes = items.filter((item) => item.date === date);
+                return (
+                  <Card key={date} title={`${formatWeekday(date)}, ${formatDate(date)}`} actions={<span className="muted">{classes.length} {classes.length === 1 ? 'class' : 'classes'}</span>} flush>
+                    <ClassAgenda items={classes} detail={(item) => item.facultyName} action={(item) => <span className="room">{item.room}</span>} />
+                  </Card>
+                );
+              })}
             </div>
           );
         }}

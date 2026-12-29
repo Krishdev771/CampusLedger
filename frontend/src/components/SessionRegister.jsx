@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { formatTime, METHOD_LABELS } from '../utils/format.js';
 import { StatusBadge } from './Attendance.jsx';
+import { Person } from './Avatar.jsx';
 import DataTable from './DataTable.jsx';
 import { Card, Tabs } from './Layout.jsx';
 import { FormModal } from './Modal.jsx';
@@ -13,16 +14,15 @@ function recordedText(row) {
 }
 
 const FULL_COLUMNS = [
-  { label: 'Roll number', render: (row) => row.rollNumber },
-  { label: 'Name', render: (row) => row.fullName },
+  { label: 'Student', render: (row) => <Person name={row.fullName} detail={row.rollNumber} /> },
   { label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
   { label: 'Recorded', render: recordedText },
   { label: 'Reason', render: (row) => row.lastReason },
 ];
 // Fits beside the camera without hiding the action button.
 const COMPACT_COLUMNS = [
-  { label: 'Student', render: (row) => <>{row.fullName}<br /><span className="muted">{row.rollNumber}</span></> },
-  { label: 'Status', render: (row) => <><StatusBadge status={row.status} /><br /><small className="muted">{row.lastReason ?? recordedText(row)}</small></> },
+  { label: 'Student', render: (row) => <Person name={row.fullName} detail={row.rollNumber} /> },
+  { label: 'Status', render: (row) => <><StatusBadge status={row.status} /><small>{row.lastReason ?? recordedText(row)}</small></> },
 ];
 
 /** The register of one session, with manual entry when `onMark` is given. */
@@ -58,6 +58,7 @@ export default function SessionRegister({ session, roster, onMark, compact = fal
             { name: 'reason', label: 'Reason', minLength: 3, maxLength: 255, hint: 'Kept in the audit history with your name.' },
           ]}
           initial={{ status: editing.status === 'present' ? 'absent' : 'present' }}
+          success="Attendance saved"
           onSubmit={(values) => onMark(session.id, editing.studentId, values)}
           onClose={() => setEditing(null)}
         />

@@ -1,18 +1,20 @@
 import { Empty } from './Feedback.jsx';
 
-/** columns: [{ label, render(row), align }], where align is 'end', 'nowrap' or both */
+/** columns: [{ label, render(row), align }], where align is 'end', 'nowrap' or both.
+ *  In a narrow space, tables with more than three columns show each row as a small list.
+ *  The roles keep them tables for screen readers when the layout changes. */
 export default function DataTable({ columns, rows, rowKey = (row) => row.id, empty = 'Nothing to show yet.', caption }) {
   if (!rows.length) return <Empty>{empty}</Empty>;
   return (
     <div className="table-scroll" tabIndex={0} role="region" aria-label={caption}>
-      <table>
-        <thead>
-          <tr>{columns.map(({ label, align }) => <th key={label} scope="col" className={align}>{label}</th>)}</tr>
+      <table role="table" className={columns.length > 3 ? 'stacks' : undefined}>
+        <thead role="rowgroup">
+          <tr role="row">{columns.map(({ label, align }) => <th key={label} role="columnheader" scope="col" className={align}>{label}</th>)}</tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((row) => (
-            <tr key={rowKey(row)}>
-              {columns.map(({ label, render, align }) => <td key={label} className={align}>{render(row)}</td>)}
+            <tr key={rowKey(row)} role="row">
+              {columns.map(({ label, render, align }) => <td key={label} role="cell" data-label={label} className={align}>{render(row)}</td>)}
             </tr>
           ))}
         </tbody>

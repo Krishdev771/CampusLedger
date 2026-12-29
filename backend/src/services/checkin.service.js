@@ -50,7 +50,8 @@ export async function issueQrToken(faculty, sessionId) {
   await transaction(async (conn) => {
     const session = await lockSession(sessionId, conn);
     if (session.status !== 'active') throw conflict('This session is no longer active.', 'SESSION_ENDED');
-    await query('DELETE FROM session_qr_tokens WHERE session_id = ? AND expires_at <= NOW(3)', [sessionId], conn);
+    // Expired codes stay a little longer, so a late scan is told "expired", not "invalid".
+    await query('DELETE FROM session_qr_tokens WHERE session_id = ? AND expires_at <= NOW(3) - INTERVAL 10 MINUTE', [sessionId], conn);
     await query(
       'INSERT INTO session_qr_tokens (token_hash, session_id, expires_at) VALUES (?, ?, NOW(3) + INTERVAL ? SECOND)',
       [sha256(token), sessionId, QR_LIFETIME_SECONDS], conn,

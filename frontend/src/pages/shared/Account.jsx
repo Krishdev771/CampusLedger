@@ -26,7 +26,7 @@ export default function Account() {
     <>
       <PageHeader title="Change password" description="Changing it signs you out on all other devices." />
       <Card>
-        <form onSubmit={submit} style={{ maxWidth: 420 }}>
+        <form onSubmit={submit} className="form-narrow">
           <div className="form-grid">
             <Field label="Current password" type="password" autoComplete="current-password" value={values.current} onChange={set('current')} />
             <Field label="New password" type="password" autoComplete="new-password" minLength={8} value={values.next} onChange={set('next')}

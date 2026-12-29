@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ErrorNotice, Notice } from '../../components/Feedback.jsx';
 import { Card } from '../../components/Layout.jsx';
+import Icon from '../../components/Icon.jsx';
 import QrCode from '../../components/QrCode.jsx';
 import { facultyApi } from '../../services/faculty.service.js';
 import { checkInLink } from '../../utils/checkInCode.js';
@@ -45,9 +46,9 @@ export default function QrPanel({ session, present, total }) {
 
   const left = code ? Math.max(0, Math.ceil((code.renewAt - now) / 1000)) : 0;
   return (
-    <Card title="Student check-in" actions={<button type="button" className="button small" onClick={() => screen.current.requestFullscreen?.()}>Full screen</button>}>
+    <Card title="Student check-in" actions={<button type="button" className="button small" onClick={() => screen.current.requestFullscreen?.()}><Icon name="expand" size={16} />Full screen</button>}>
       <div className="qr-screen" ref={screen}>
-        <p className="qr-title"><strong>{session.subjectCode} {session.subjectName}</strong><br />Open CampusLedger on your phone, choose Mark attendance and scan.</p>
+        <p className="qr-title"><strong>{session.subjectCode} {session.subjectName}</strong>Open CampusLedger on your phone, choose Mark attendance and scan.</p>
         <div className="qr-holder">
           {code ? <QrCode value={checkInLink(code.token)} label="Attendance QR code" /> : <p className="muted">Preparing the code…</p>}
         </div>

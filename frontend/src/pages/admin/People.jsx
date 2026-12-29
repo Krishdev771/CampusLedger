@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { Badge } from '../../components/Attendance.jsx';
+import { Person } from '../../components/Avatar.jsx';
 import DataTable, { Pagination } from '../../components/DataTable.jsx';
 import { Loaded } from '../../components/Feedback.jsx';
 import Filters from '../../components/Filters.jsx';
+import Icon from '../../components/Icon.jsx';
 import { Card, PageHeader, Tabs } from '../../components/Layout.jsx';
 import { ConfirmModal, FormModal } from '../../components/Modal.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
@@ -13,8 +16,8 @@ import FaceEnrolment from './FaceEnrolment.jsx';
 const ROLES = { student: 'student', faculty: 'faculty member', admin: 'administrator' };
 
 function faceState(row) {
-  if (row.faceSamples >= 3) return 'Enrolled';
-  return row.hasConsent ? 'Ready to enrol' : 'No consent';
+  if (row.faceSamples >= 3) return <Badge tone="present">Enrolled</Badge>;
+  return row.hasConsent ? <Badge tone="warning">Ready to enrol</Badge> : <Badge>No consent</Badge>;
 }
 
 function userFields(role, isNew, sectionOptions) {
@@ -55,18 +58,16 @@ export default function People() {
 
   const extraColumns = {
     student: [
-      { label: 'Roll number', render: (row) => row.rollNumber },
-      { label: 'Section', align: 'nowrap', render: (row) => <>{sectionLabel(row)}<br /><span className="muted">{row.semesterName}</span></> },
+      { label: 'Roll number', render: (row) => <>{row.rollNumber}<small>{sectionLabel(row)}, {row.semesterName}</small></> },
       { label: 'Face', align: 'nowrap', render: faceState },
     ],
-    faculty: [{ label: 'Code', render: (row) => row.employeeCode }, { label: 'Department', render: (row) => <>{row.designation}<br /><span className="muted">{row.department}</span></> }],
+    faculty: [{ label: 'Code', render: (row) => row.employeeCode }, { label: 'Department', render: (row) => <>{row.designation}<small>{row.department}</small></> }],
     admin: [],
   };
   const columns = [
-    { label: 'Name', render: (row) => <><strong>{row.fullName}</strong><br /><span className="muted">{row.email}</span></> },
+    { label: 'Name', render: (row) => <Person name={row.fullName} detail={row.email} /> },
     ...extraColumns[role],
-    { label: 'Last sign-in', align: 'nowrap', render: (row) => (row.lastLoginAt ? formatDate(row.lastLoginAt) : 'Never') },
-    { label: 'Account', render: (row) => <span className="badge badge-neutral">{row.isActive ? 'Active' : 'Deactivated'}</span> },
+    { label: 'Account', render: (row) => <><Badge tone={row.isActive ? 'present' : 'neutral'}>{row.isActive ? 'Active' : 'Deactivated'}</Badge><small>{row.lastLoginAt ? `Signed in ${formatDate(row.lastLoginAt)}` : 'Never signed in'}</small></> },
     {
       label: 'Actions', align: 'end',
       render: (row) => (
@@ -87,7 +88,7 @@ export default function People() {
   return (
     <>
       <PageHeader title="People" description="Accounts are deactivated rather than deleted, so attendance history stays complete.">
-        <button type="button" className="button primary" onClick={() => setDialog({ type: 'edit', row: null })}>Add {ROLES[role]}</button>
+        <button type="button" className="button primary" onClick={() => setDialog({ type: 'edit', row: null })}><Icon name="plus" size={18} />Add {ROLES[role]}</button>
       </PageHeader>
       <Filters fields={filterFields} values={filters} onChange={(next) => { setFilters(next); setPage(1); }} />
       <Card flush>
@@ -105,13 +106,13 @@ export default function People() {
       {dialog?.type === 'edit' && (
         <FormModal
           title={dialog.row ? `Edit ${dialog.row.fullName}` : `Add ${ROLES[role]}`} fields={userFields(role, !dialog.row, sectionOptions)}
-          initial={dialog.row ?? {}} onClose={close}
+          initial={dialog.row ?? {}} success={dialog.row ? 'Changes saved' : 'Account created'} onClose={close}
           onSubmit={async (values) => { await adminApi.saveUser({ ...values, role }, dialog.row?.id); await people.reload(); }}
         />
       )}
       {dialog?.type === 'active' && (
         <ConfirmModal title={`${dialog.row.isActive ? 'Deactivate' : 'Activate'} ${dialog.row.fullName}`} confirmLabel={dialog.row.isActive ? 'Deactivate' : 'Activate'}
-          danger={Boolean(dialog.row.isActive)} onClose={close}
+          success={dialog.row.isActive ? 'Account deactivated' : 'Account activated'} danger={Boolean(dialog.row.isActive)} onClose={close}
           onConfirm={async () => { await adminApi.setActive(dialog.row.id, !dialog.row.isActive); await people.reload(); }}>
           <p>{dialog.row.isActive ? 'They are signed out immediately and cannot sign in again. Their records are kept.' : 'They can sign in again with their existing password.'}</p>
         </ConfirmModal>

@@ -1,84 +1,96 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PercentBar } from '../../components/Attendance.jsx';
-import DataTable from '../../components/DataTable.jsx';
-import { Empty, Loaded } from '../../components/Feedback.jsx';
+import { PercentBar, PercentRing, StatusBadge } from '../../components/Attendance.jsx';
+import ClassAgenda from '../../components/ClassAgenda.jsx';
+import { Empty, Loaded, Notice } from '../../components/Feedback.jsx';
 import Filters from '../../components/Filters.jsx';
+import Icon from '../../components/Icon.jsx';
 import { Card, Figures, PageHeader } from '../../components/Layout.jsx';
+import TrendChart from '../../components/TrendChart.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { studentApi } from '../../services/student.service.js';
-import { formatShortDate, formatTime, formatWeekday } from '../../utils/format.js';
+import { byWeek, standingText } from '../../utils/attendance.js';
+import { formatDate, formatShortDate, formatTime, formatWeekday } from '../../utils/format.js';
 
-/** Says in words what the percentage means for the student. */
-function standingText({ total, present, percentage }, minimum) {
-  if (!total) return 'No classes have been recorded yet.';
-  if (percentage < minimum) {
-    if (minimum === 100) return 'You are below the required 100%.';
-    const needed = Math.ceil((minimum * total - 100 * present) / (100 - minimum));
-    return `You are below the required ${minimum}%. Attend the next ${needed} ${needed === 1 ? 'class' : 'classes'} in a row to reach it.`;
-  }
-  const spare = Math.floor((100 * present) / minimum - total);
-  return spare > 0
-    ? `You are above the required ${minimum}%. You could miss ${spare} more ${spare === 1 ? 'class' : 'classes'} and still meet it.`
-    : `You meet the required ${minimum}%, with no classes to spare.`;
+function SubjectCard({ subject, minimum }) {
+  return (
+    <Link className="link-card" to={`/student/classmates?class=${subject.assignmentId}`} aria-label={`${subject.subjectName}: see lectures and who was present`}>
+      <h3><span className="code">{subject.subjectCode}</span>{subject.subjectName}</h3>
+      <PercentBar value={subject.percentage} minimum={minimum} />
+      <span className="card-foot"><span>{subject.present} of {subject.total} attended</span><span>{subject.absent} missed</span></span>
+    </Link>
+  );
 }
-
-const COLUMNS = (minimum) => [
-  { label: 'Subject', render: (row) => <><strong>{row.subjectCode}</strong> {row.subjectName}</> },
-  { label: 'Conducted', align: 'end', render: (row) => row.total },
-  { label: 'Attended', align: 'end', render: (row) => row.present },
-  { label: 'Missed', align: 'end', render: (row) => row.absent },
-  { label: 'Attendance', render: (row) => <PercentBar value={row.percentage} minimum={minimum} /> },
-  { label: 'Lectures', align: 'end nowrap', render: (row) => <Link to={`/student/classmates?class=${row.assignmentId}`}>Who was present</Link> },
-];
 
 export default function StudentOverview() {
   const semesters = useApi(studentApi.semesters, []);
   const [filters, setFilters] = useState({});
   const summary = useApi(() => studentApi.summary(filters.semesterId), [filters.semesterId]);
+  const history = useApi(() => studentApi.attendance({ semesterId: filters.semesterId, limit: 100 }), [filters.semesterId]);
   const upcoming = useApi(studentApi.upcoming, []);
+  const checkIn = useApi(studentApi.checkInState, []);
   return (
     <>
       <PageHeader title="Attendance overview" description="Based on lectures whose attendance has been closed by faculty.">
-        <Link className="button primary" to="/student/check-in">Mark attendance</Link>
+        <Link className="button primary" to="/student/check-in"><Icon name="scan" />Mark attendance</Link>
       </PageHeader>
-      <Filters values={filters} onChange={setFilters}
-        fields={[{ name: 'semesterId', label: 'Semester', type: 'select', options: (semesters.data ?? []).map((item) => [item.id, item.name]) }]} />
       <div className="stack">
+        {checkIn.data?.open.map((item) => (
+          <Notice key={item.sessionId} tone="success">{item.subjectCode} {item.subjectName}: marked present at {formatTime(item.markedAt)}. It counts once the session is closed.</Notice>
+        ))}
+        <Filters values={filters} onChange={setFilters}
+          fields={[{ name: 'semesterId', label: 'Semester', type: 'select', options: (semesters.data ?? []).map((item) => [item.id, item.name]) }]} />
         <Loaded state={summary}>
           {({ overall, subjects, minimumPercentage }) => (
             <div className="stack">
-              <Card>
-                <div className="standing">
-                  <div className={`headline${overall.percentage < minimumPercentage && overall.total ? ' is-low' : ''}`}>
-                    {overall.percentage == null ? '–' : `${overall.percentage}%`}
+              <div className="overview-top">
+                <Card>
+                  <div className="standing">
+                    <PercentRing value={overall.percentage} minimum={minimumPercentage} />
+                    <div><h2>Overall attendance</h2><p>{standingText(overall, minimumPercentage)}</p></div>
                   </div>
-                  <p>{standingText(overall, minimumPercentage)}</p>
-                </div>
-              </Card>
-              <Figures items={[['Classes conducted', overall.total], ['Classes attended', overall.present], ['Classes missed', overall.absent]]} />
-              <Card title="By subject" flush>
-                <DataTable caption="Attendance by subject" columns={COLUMNS(minimumPercentage)} rows={subjects} rowKey={(row) => row.assignmentId}
-                  empty="You are not enrolled in any subjects yet." />
+                </Card>
+                <Figures items={[
+                  { label: 'Classes conducted', value: overall.total, icon: 'calendar' },
+                  { label: 'Classes attended', value: overall.present, icon: 'check', tone: 'present' },
+                  { label: 'Classes missed', value: overall.absent, icon: 'close', tone: 'absent' },
+                ]} />
+              </div>
+              <section className="page-section" aria-labelledby="by-subject">
+                <h2 id="by-subject">By subject</h2>
+                {subjects.length
+                  ? <div className="cards">{subjects.map((subject) => <SubjectCard key={subject.assignmentId} subject={subject} minimum={minimumPercentage} />)}</div>
+                  : <Card><Empty icon="book">You are not enrolled in any subjects yet.</Empty></Card>}
+              </section>
+              <Card title="Attendance by week">
+                <Loaded state={history}>
+                  {(data) => <TrendChart points={byWeek(data)} minimum={minimumPercentage} label="Share of classes you attended" datePrefix="week of " />}
+                </Loaded>
               </Card>
             </div>
           )}
         </Loaded>
-        <Card title="Next classes" actions={<Link to="/student/schedule">Full week</Link>} flush>
-          <Loaded state={upcoming}>
-            {(items) => (items.length ? (
-              <div className="agenda">
-                {items.slice(0, 3).map((item) => (
-                  <div key={`${item.id}-${item.date}`}>
-                    <span className="time">{formatTime(item.startTime)}</span>
-                    <span><strong>{item.subjectCode}</strong> {item.subjectName}, {item.room}</span>
-                    <span className="muted">{formatWeekday(item.date)}, {formatShortDate(item.date)}</span>
-                  </div>
-                ))}
-              </div>
-            ) : <Empty>No classes in the next seven days.</Empty>)}
-          </Loaded>
-        </Card>
+        <div className="columns even">
+          <Card title="Next classes" actions={<Link to="/student/schedule">Full week</Link>} flush>
+            <Loaded state={upcoming}>
+              {(items) => (items.length
+                ? <ClassAgenda items={items.slice(0, 4)} itemKey={(item) => `${item.id}-${item.date}`} detail={(item) => item.room}
+                    action={(item) => <span className="muted">{formatWeekday(item.date).slice(0, 3)}, {formatShortDate(item.date)}</span>} />
+                : <Empty icon="calendar">No classes in the next seven days.</Empty>)}
+            </Loaded>
+          </Card>
+          <Card title="Latest records" actions={<Link to="/student/attendance">Full history</Link>} flush>
+            <Loaded state={history}>
+              {({ items }) => (items.length ? (
+                <ul className="record-list">
+                  {items.slice(0, 5).map((item) => (
+                    <li key={item.id}><span><strong>{item.subjectName}</strong><small>{formatDate(item.sessionDate)}, {formatTime(item.startedAt)}</small></span><StatusBadge status={item.status} /></li>
+                  ))}
+                </ul>
+              ) : <Empty>No classes have been recorded yet.</Empty>)}
+            </Loaded>
+          </Card>
+        </div>
       </div>
     </>
   );

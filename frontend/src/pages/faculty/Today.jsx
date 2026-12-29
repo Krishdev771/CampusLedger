@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { StatusBadge } from '../../components/Attendance.jsx';
-import { Empty, Loaded, Notice } from '../../components/Feedback.jsx';
-import { Card, PageHeader } from '../../components/Layout.jsx';
-import DataTable from '../../components/DataTable.jsx';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { StatusBadge, Turnout } from '../../components/Attendance.jsx';
+import ClassAgenda from '../../components/ClassAgenda.jsx';
+import { Empty, Loaded } from '../../components/Feedback.jsx';
+import Icon from '../../components/Icon.jsx';
+import { Card, Figures, PageHeader } from '../../components/Layout.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { facultyApi } from '../../services/faculty.service.js';
-import { formatDate, formatTime, sectionLabel } from '../../utils/format.js';
+import { formatDate, formatPercent, sectionLabel } from '../../utils/format.js';
 import StartSession from './StartSession.jsx';
 
 function SlotAction({ slot, onStart }) {
-  if (!slot.sessionId) return <button type="button" className="button primary" onClick={() => onStart(slot)}>Start attendance</button>;
+  if (!slot.sessionId) return <button type="button" className="button primary" onClick={() => onStart(slot)}><Icon name="play" size={16} />Start attendance</button>;
   return (
     <span className="actions">
       <StatusBadge status={slot.sessionStatus} />
@@ -19,7 +21,20 @@ function SlotAction({ slot, onStart }) {
   );
 }
 
+function summarise(classes, today) {
+  const running = classes.filter((item) => item.isRunning);
+  const total = running.reduce((sum, item) => sum + item.total, 0);
+  const present = running.reduce((sum, item) => sum + item.present, 0);
+  return [
+    { label: 'Classes today', value: today.length, note: `${today.filter((slot) => !slot.sessionId).length} without attendance yet`, icon: 'calendar' },
+    { label: 'Assigned classes', value: running.length, note: 'this semester', icon: 'book' },
+    { label: 'Average attendance', value: formatPercent(total ? Math.round((present / total) * 1000) / 10 : null), note: 'this semester', icon: 'chart', tone: 'present' },
+    { label: 'Open sessions', value: classes.filter((item) => item.activeSessionId).length, note: 'right now', icon: 'clock', tone: 'warning' },
+  ];
+}
+
 export default function Today() {
+  const { user } = useAuth();
   const schedule = useApi(facultyApi.schedule, []);
   const classes = useApi(facultyApi.classes, []);
   const recent = useApi(() => facultyApi.sessions({ status: 'closed', limit: 5 }), []);
@@ -27,40 +42,40 @@ export default function Today() {
   const active = (classes.data ?? []).filter((item) => item.activeSessionId);
   return (
     <>
-      <PageHeader title="Today" description="Start attendance when the class begins, and close it when everyone has been verified.">
-        <button type="button" className="button" disabled={!classes.data} onClick={() => setStarting('extra')}>Start unscheduled session</button>
+      <PageHeader title="Today" description={`Welcome, ${user.fullName}. Start attendance when the class begins, and close it when everyone has been verified.`}>
+        <button type="button" className="button" disabled={!classes.data} onClick={() => setStarting('extra')}><Icon name="plus" size={18} />Start unscheduled session</button>
       </PageHeader>
       <div className="stack">
         {active.map((item) => (
-          <Notice key={item.id}>Attendance is still open for {item.subjectCode}, {sectionLabel(item)}. <Link to={`/faculty/sessions/${item.activeSessionId}`}>Continue</Link></Notice>
+          <div key={item.id} className="live-banner">
+            <span><StatusBadge status="active" /> Attendance is still open for <strong>{item.subjectCode} {item.subjectName}</strong>, {sectionLabel(item)}</span>
+            <Link className="button" to={`/faculty/sessions/${item.activeSessionId}`}>Open session<Icon name="arrow" size={16} /></Link>
+          </div>
         ))}
-        <Card title="Scheduled classes" flush>
-          <Loaded state={schedule}>
-            {({ today }) => (today.length ? (
-              <div className="agenda">
-                {today.map((slot) => (
-                  <div key={slot.id}>
-                    <span className="time">{formatTime(slot.startTime)} to {formatTime(slot.endTime)}</span>
-                    <span><strong>{slot.subjectCode}</strong> {slot.subjectName}<br /><span className="muted">{sectionLabel(slot)}, {slot.room}</span></span>
-                    <SlotAction slot={slot} onStart={setStarting} />
-                  </div>
-                ))}
-              </div>
-            ) : <Empty>You have no scheduled classes today.</Empty>)}
-          </Loaded>
-        </Card>
-        <Card title="Recently closed" actions={<Link to="/faculty/sessions">All records</Link>} flush>
-          <Loaded state={recent}>
-            {({ items }) => (
-              <DataTable caption="Recently closed sessions" rows={items} empty="No sessions have been closed yet." columns={[
-                { label: 'Date', align: 'nowrap', render: (row) => formatDate(row.sessionDate) },
-                { label: 'Class', render: (row) => <><strong>{row.subjectCode}</strong> {sectionLabel(row)}</> },
-                { label: 'Present', align: 'end nowrap', render: (row) => `${row.present} of ${row.total}` },
-                { label: 'Register', align: 'end', render: (row) => <Link to={`/faculty/sessions/${row.id}`}>View</Link> },
-              ]} />
-            )}
-          </Loaded>
-        </Card>
+        {classes.data && schedule.data && <Figures items={summarise(classes.data, schedule.data.today)} />}
+        <div className="columns">
+          <Card title="Scheduled classes" flush>
+            <Loaded state={schedule}>
+              {({ today }) => (today.length
+                ? <ClassAgenda items={today} detail={(slot) => `${sectionLabel(slot)}, ${slot.room}`} action={(slot) => <SlotAction slot={slot} onStart={setStarting} />} />
+                : <Empty icon="calendar">You have no scheduled classes today.</Empty>)}
+            </Loaded>
+          </Card>
+          <Card title="Recently closed" actions={<Link to="/faculty/sessions">All records</Link>} flush>
+            <Loaded state={recent}>
+              {({ items }) => (items.length ? (
+                <ul className="record-list">
+                  {items.map((row) => (
+                    <li key={row.id}>
+                      <span><Link to={`/faculty/sessions/${row.id}`}>{row.subjectCode}, {sectionLabel(row)}</Link><small>{formatDate(row.sessionDate)}</small></span>
+                      <Turnout {...row} />
+                    </li>
+                  ))}
+                </ul>
+              ) : <Empty>No sessions have been closed yet.</Empty>)}
+            </Loaded>
+          </Card>
+        </div>
       </div>
       {starting && <StartSession slot={starting === 'extra' ? null : starting} classes={classes.data} onClose={() => setStarting(null)} />}
     </>

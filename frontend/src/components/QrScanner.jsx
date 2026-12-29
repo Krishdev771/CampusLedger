@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { drawFrame, useCamera } from '../hooks/useCamera.js';
 import { Notice } from './Feedback.jsx';
+import Icon from './Icon.jsx';
 
 const SCAN_INTERVAL_MS = 180;
 
@@ -38,13 +39,13 @@ export default function QrScanner({ onScan, busy }) {
       <div className="camera-view is-scanner">
         <video ref={video} playsInline muted aria-label="QR scanner" hidden={status !== 'on'} />
         {status === 'on' && <span className="scan-frame" aria-hidden="true" />}
-        {status !== 'on' && <p>{busy ? 'Checking the code…' : status === 'starting' ? 'Waiting for the camera…' : 'The scanner is off'}</p>}
+        {status !== 'on' && <p><Icon name="scan" size={40} />{busy ? 'Checking the code…' : status === 'starting' ? 'Waiting for the camera…' : 'The scanner is off'}</p>}
       </div>
       {error && <Notice tone="error">{error}</Notice>}
       <div className="camera-controls">
         {status === 'on'
           ? <button type="button" className="button" onClick={stop}>Stop scanning</button>
-          : <button type="button" className="button primary" disabled={busy || status === 'starting'} onClick={start}>Scan QR code</button>}
+          : <button type="button" className="button primary" disabled={busy || status === 'starting'} onClick={start}><Icon name="scan" />Scan QR code</button>}
       </div>
     </div>
   );

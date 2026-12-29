@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Badge } from '../../components/Attendance.jsx';
+import Avatar from '../../components/Avatar.jsx';
 import { ErrorNotice, Loaded } from '../../components/Feedback.jsx';
 import { Card, PageHeader } from '../../components/Layout.jsx';
 import { ConfirmModal } from '../../components/Modal.jsx';
@@ -11,7 +13,7 @@ function FaceConsent({ face, onChange }) {
   const [confirming, setConfirming] = useState(false);
   const { run, busy, error } = useAction();
   return (
-    <Card title="Face verification">
+    <Card title="Face verification" actions={<Badge tone={face.enrolled ? 'present' : 'warning'}>{face.enrolled ? 'Enrolled' : face.consented ? 'Waiting for enrolment' : 'Not set up'}</Badge>}>
       {face.enrolled && <p>You are enrolled. You can mark your own attendance with the class code, and faculty can verify you by camera.</p>}
       {face.consented && !face.enrolled && <p>You have given consent. Visit an administrator to have your face enrolled ({face.samples} of {face.requiredSamples} samples captured).</p>}
       {!face.consented && <p>Your face is used only if you agree. Without consent, faculty mark your attendance manually.</p>}
@@ -31,7 +33,7 @@ function FaceConsent({ face, onChange }) {
         </button>
       )}
       {confirming && (
-        <ConfirmModal title="Withdraw consent" confirmLabel="Withdraw and delete" danger onClose={() => setConfirming(false)}
+        <ConfirmModal title="Withdraw consent" confirmLabel="Withdraw and delete" success="Consent withdrawn and face data deleted" danger onClose={() => setConfirming(false)}
           onConfirm={async () => onChange(await studentApi.withdrawConsent())}>
           <p>Your face samples and the stored images linked to you will be deleted. Your attendance records stay. To use face verification again you must be enrolled again.</p>
         </ConfirmModal>
@@ -49,10 +51,11 @@ export default function Profile() {
         {({ profile, face }) => (
           <div className="columns">
             <Card title="Academic information" flush>
+              <div className="profile-head"><Avatar name={profile.fullName} /><div><h3>{profile.fullName}</h3><p className="muted">{profile.rollNumber}</p></div></div>
               <table className="details">
                 <tbody>
                   {[
-                    ['Name', profile.fullName], ['Roll number', profile.rollNumber], ['Email', profile.email],
+                    ['Email', profile.email],
                     ['Course', profile.courseName], ['Year and section', `Year ${profile.studyYear}, section ${profile.sectionName}`],
                     ['Semester', `${profile.semesterName} (${formatDate(profile.semesterStart)} to ${formatDate(profile.semesterEnd)})`],
                     ['Admission year', profile.admissionYear],

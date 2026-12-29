@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Person } from '../../components/Avatar.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import { ErrorNotice, Loaded } from '../../components/Feedback.jsx';
 import { Field, Modal } from '../../components/Modal.jsx';
@@ -29,8 +30,7 @@ export default function ClassStudents({ assignment, onClose }) {
       <Loaded state={students}>
         {(rows) => (
           <DataTable caption="Enrolled students" rows={rows} rowKey={(row) => row.studentId} empty="No students are enrolled." columns={[
-            { label: 'Roll number', render: (row) => row.rollNumber },
-            { label: 'Name', render: (row) => <>{row.fullName}{row.isActive ? '' : ' (deactivated)'}</> },
+            { label: 'Student', render: (row) => <Person name={`${row.fullName}${row.isActive ? '' : ' (deactivated)'}`} detail={row.rollNumber} /> },
             {
               label: 'Action', align: 'end',
               render: (row) => (

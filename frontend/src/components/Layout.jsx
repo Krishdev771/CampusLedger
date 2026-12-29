@@ -1,4 +1,6 @@
 // Small building blocks used on every page.
+import Icon from './Icon.jsx';
+
 export function PageHeader({ title, description, children }) {
   return (
     <header className="page-header">
@@ -11,12 +13,15 @@ export function PageHeader({ title, description, children }) {
   );
 }
 
-export function Card({ title, actions, children, flush = false }) {
+export function Card({ title, description, actions, children, flush = false }) {
   return (
     <section className="card">
       {(title || actions) && (
         <div className="card-header">
-          <h2>{title}</h2>
+          <div>
+            <h2>{title}</h2>
+            {description && <p>{description}</p>}
+          </div>
           {actions && <div className="actions">{actions}</div>}
         </div>
       )}
@@ -25,12 +30,13 @@ export function Card({ title, actions, children, flush = false }) {
   );
 }
 
-/** A row of plain figures: [[label, value, note], ...]. */
+/** A row of figures: [{ label, value, note, icon, tone }]. */
 export function Figures({ items }) {
   return (
     <dl className="figures">
-      {items.map(([label, value, note]) => (
-        <div key={label}>
+      {items.map(({ label, value, note, icon, tone = 'navy' }) => (
+        <div key={label} className="figure">
+          {icon && <span className={`figure-icon tone-${tone}`}><Icon name={icon} /></span>}
           <dt>{label}</dt>
           <dd>{value}</dd>
           {note && <dd className="figure-note">{note}</dd>}
@@ -40,11 +46,13 @@ export function Figures({ items }) {
   );
 }
 
-export function Tabs({ items, value, onChange }) {
+export function Tabs({ items, value, onChange, segmented = false }) {
   return (
-    <div className="tabs" role="tablist">
-      {items.map(([key, label]) => (
-        <button key={key} type="button" role="tab" aria-selected={key === value} onClick={() => onChange(key)}>{label}</button>
+    <div className={segmented ? 'tabs segmented' : 'tabs'} role="tablist">
+      {items.map(([key, label, icon]) => (
+        <button key={key} type="button" role="tab" aria-selected={key === value} onClick={() => onChange(key)}>
+          {icon && <Icon name={icon} size={18} />}{label}
+        </button>
       ))}
     </div>
   );

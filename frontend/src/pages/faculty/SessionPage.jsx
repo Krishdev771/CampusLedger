@@ -38,12 +38,21 @@ export default function SessionPage() {
             </SessionHeader>
             <div className="stack">
               <Figures items={active
-                ? [['Enrolled', roster.length], ['Present', present], ['Not marked yet', unmarked], ['Waiting for review', pending]]
-                : [['Present', present], ['Absent', roster.length - present - unmarked], ['On the register', roster.length]]} />
+                ? [
+                  { label: 'Enrolled', value: roster.length, icon: 'users' },
+                  { label: 'Present', value: present, icon: 'check', tone: 'present' },
+                  { label: 'Not marked yet', value: unmarked, icon: 'clock' },
+                  { label: 'Waiting for review', value: pending, icon: 'alert', tone: 'warning' },
+                ]
+                : [
+                  { label: 'Present', value: present, icon: 'check', tone: 'present' },
+                  { label: 'Absent', value: roster.length - present - unmarked, icon: 'close', tone: 'absent' },
+                  { label: 'On the register', value: roster.length, icon: 'users' },
+                ]} />
               {active ? (
                 <div className="columns even">
                   <div className="stack">
-                    <div className="mode-tabs"><Tabs items={[['qr', 'QR check-in'], ['camera', 'Faculty camera']]} value={mode} onChange={setMode} /></div>
+                    <Tabs segmented items={[['qr', 'QR check-in', 'scan'], ['camera', 'Faculty camera', 'camera']]} value={mode} onChange={setMode} />
                     {mode === 'qr'
                       ? <QrPanel session={session} present={present} total={roster.length} />
                       : <VerificationPanel sessionId={id} roster={roster} onVerified={state.refresh} />}
@@ -55,7 +64,7 @@ export default function SessionPage() {
               <CaptureLog captures={captures} imageBase="/api/faculty/verifications" />
             </div>
             {dialog === 'close' && (
-              <ConfirmModal title="Close attendance" confirmLabel="Close attendance" onClose={() => setDialog(null)}
+              <ConfirmModal title="Close attendance" confirmLabel="Close attendance" success="Attendance closed" onClose={() => setDialog(null)}
                 onConfirm={async () => state.setData(await facultyApi.closeSession(id, true))}>
                 <p>{present} present. {unmarked ? `${unmarked} students without a record will be marked absent.` : 'Every student has a record.'}</p>
                 {pending > 0 && <p><strong>{pending} captures still need review.</strong> Closing now dismisses them.</p>}
@@ -63,7 +72,7 @@ export default function SessionPage() {
               </ConfirmModal>
             )}
             {dialog === 'cancel' && (
-              <ConfirmModal title="Cancel session" confirmLabel="Cancel session" danger onClose={() => setDialog(null)}
+              <ConfirmModal title="Cancel session" confirmLabel="Cancel session" success="Session cancelled" danger onClose={() => setDialog(null)}
                 onConfirm={async () => { await facultyApi.cancelSession(id); navigate('/faculty'); }}>
                 <p>Use this if the session was started by mistake. It will not count towards anyone's attendance.</p>
               </ConfirmModal>

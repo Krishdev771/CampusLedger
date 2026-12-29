@@ -3,7 +3,7 @@ import { Empty } from './Feedback.jsx';
 
 /** Weekly timetable, one column per day. `onSelect` makes slots clickable. */
 export default function Timetable({ slots, onSelect, showFaculty = false }) {
-  if (!slots.length) return <Empty>No classes are scheduled.</Empty>;
+  if (!slots.length) return <Empty icon="calendar">No classes are scheduled.</Empty>;
   const days = WEEKDAYS.map((name, day) => ({ name, slots: slots.filter((slot) => slot.dayOfWeek === day) }))
     .filter((day, index) => index < 5 || day.slots.length);
   return (
@@ -15,8 +15,8 @@ export default function Timetable({ slots, onSelect, showFaculty = false }) {
           {day.slots.map((slot) => {
             const content = (
               <>
-                <strong>{formatTime(slot.startTime)} to {formatTime(slot.endTime)}</strong>
-                <span>{slot.subjectCode} {slot.subjectName}</span>
+                <span className="slot-time">{formatTime(slot.startTime)} to {formatTime(slot.endTime)}</span>
+                <strong>{slot.subjectCode} {slot.subjectName}</strong>
                 <span className="muted">{sectionLabel(slot)}, {slot.room}</span>
                 {showFaculty && <span className="muted">{slot.facultyName}</span>}
               </>

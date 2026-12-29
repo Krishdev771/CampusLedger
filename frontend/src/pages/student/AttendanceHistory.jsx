@@ -7,15 +7,14 @@ import Filters from '../../components/Filters.jsx';
 import { Card, PageHeader } from '../../components/Layout.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { studentApi } from '../../services/student.service.js';
-import { formatDate, formatTime } from '../../utils/format.js';
+import { formatDate, formatTime, METHOD_LABELS } from '../../utils/format.js';
 
 const COLUMNS = [
-  { label: 'Date', align: 'nowrap', render: (row) => formatDate(row.sessionDate) },
-  { label: 'Time', render: (row) => formatTime(row.startedAt) },
-  { label: 'Subject', render: (row) => <><strong>{row.subjectCode}</strong> {row.subjectName}</> },
+  { label: 'Date', align: 'nowrap', render: (row) => <>{formatDate(row.sessionDate)}<small>{formatTime(row.startedAt)}</small></> },
+  { label: 'Subject', render: (row) => <><strong>{row.subjectName}</strong><small>{row.subjectCode}, {row.semesterName}</small></> },
   { label: 'Faculty', render: (row) => row.facultyName },
-  { label: 'Semester', render: (row) => row.semesterName },
   { label: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+  { label: 'Recorded', render: (row) => METHOD_LABELS[row.method] },
   { label: 'Lecture', align: 'end nowrap', render: (row) => <Link to={`/student/classmates?session=${row.sessionId}`}>Who was present</Link> },
 ];
 

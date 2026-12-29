@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Badge } from '../../components/Attendance.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import { Loaded } from '../../components/Feedback.jsx';
+import Icon from '../../components/Icon.jsx';
 import { Card, PageHeader, Tabs } from '../../components/Layout.jsx';
 import { ConfirmModal, FormModal } from '../../components/Modal.jsx';
 import { useApi } from '../../hooks/useApi.js';
@@ -25,7 +27,7 @@ const buildResources = (courses, semesters) => {
       columns: [
         { label: 'Name', render: (row) => <strong>{row.name}</strong> },
         { label: 'Dates', render: (row) => `${formatDate(row.startDate)} to ${formatDate(row.endDate)}` },
-        { label: 'State', render: (row) => (row.isCurrent ? <span className="badge badge-info">Current</span> : '') },
+        { label: 'State', render: (row) => (row.isCurrent ? <Badge tone="info">Current</Badge> : '') },
       ],
       prepare: (values) => ({ ...values, isCurrent: Boolean(values.isCurrent) }),
     },
@@ -76,7 +78,7 @@ export default function Academics() {
   return (
     <>
       <PageHeader title="Academic structure" description="A section is a group of students on a course during one semester.">
-        <button type="button" className="button primary" onClick={() => setDialog({ type: 'edit', row: null })}>Add {config.singular}</button>
+        <button type="button" className="button primary" onClick={() => setDialog({ type: 'edit', row: null })}><Icon name="plus" size={18} />Add {config.singular}</button>
       </PageHeader>
       <Card flush>
         <Tabs items={[['courses', 'Courses'], ['semesters', 'Semesters'], ['sections', 'Sections'], ['subjects', 'Subjects']]} value={resource}
@@ -84,14 +86,14 @@ export default function Academics() {
         <Loaded state={records}>{(rows) => <DataTable caption={resource} columns={columns} rows={rows} />}</Loaded>
       </Card>
       {dialog?.type === 'edit' && (
-        <FormModal title={dialog.row ? `Edit ${config.title(dialog.row)}` : `Add ${config.singular}`} fields={config.fields} initial={dialog.row ?? {}} onClose={close}
+        <FormModal title={dialog.row ? `Edit ${config.title(dialog.row)}` : `Add ${config.singular}`} fields={config.fields} initial={dialog.row ?? {}} success="Saved" onClose={close}
           onSubmit={async (values) => {
             await adminApi.save(resource, config.prepare?.(values) ?? values, dialog.row?.id);
             await refresh();
           }} />
       )}
       {dialog?.type === 'delete' && (
-        <ConfirmModal title={`Delete ${config.title(dialog.row)}`} confirmLabel="Delete" danger onClose={close}
+        <ConfirmModal title={`Delete ${config.title(dialog.row)}`} confirmLabel="Delete" success="Deleted" danger onClose={close}
           onConfirm={async () => { await adminApi.remove(resource, dialog.row.id); await refresh(); }}>
           <p>This is possible only while nothing else uses this {config.singular}.</p>
         </ConfirmModal>

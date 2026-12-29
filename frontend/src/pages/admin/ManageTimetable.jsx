@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Loaded } from '../../components/Feedback.jsx';
 import Filters from '../../components/Filters.jsx';
+import Icon from '../../components/Icon.jsx';
 import { Card, PageHeader } from '../../components/Layout.jsx';
 import { ConfirmModal, FormModal } from '../../components/Modal.jsx';
 import Timetable from '../../components/Timetable.jsx';
@@ -26,13 +27,13 @@ export default function ManageTimetable() {
   return (
     <>
       <PageHeader title="Timetable" description="Select a slot to change it. Clashes of section, faculty and room are rejected.">
-        <button type="button" className="button primary" disabled={!classes.data} onClick={() => setDialog({ type: 'edit' })}>Add slot</button>
+        <button type="button" className="button primary" disabled={!classes.data} onClick={() => setDialog({ type: 'edit' })}><Icon name="plus" size={18} />Add slot</button>
       </PageHeader>
       <Filters values={{ sectionId }} onChange={(next) => setChosen(next.sectionId ?? '')}
         fields={[{ name: 'sectionId', label: 'Section', type: 'select', options: (sections.data ?? []).map((item) => [item.id, `${sectionLabel(item)}, ${item.semesterName}`]) }]} />
       <Card><Loaded state={schedules}>{() => <Timetable slots={slots} showFaculty onSelect={(item) => setDialog({ type: 'edit', slot: item })} />}</Loaded></Card>
       {dialog?.type === 'edit' && (
-        <FormModal title={slot ? 'Edit slot' : 'Add slot'} onClose={close}
+        <FormModal title={slot ? 'Edit slot' : 'Add slot'} success="Timetable updated" onClose={close}
           initial={slot ? { ...slot, startTime: formatTime(slot.startTime), endTime: formatTime(slot.endTime) } : {}}
           fields={[
             { name: 'assignmentId', label: 'Class', type: 'select', disabled: Boolean(slot), options: sectionClasses.map((item) => [item.id, `${item.subjectCode} ${item.subjectName}, ${sectionLabel(item)}`]) },
@@ -45,7 +46,7 @@ export default function ManageTimetable() {
         </FormModal>
       )}
       {dialog?.type === 'delete' && (
-        <ConfirmModal title="Delete slot" confirmLabel="Delete slot" danger onClose={close}
+        <ConfirmModal title="Delete slot" confirmLabel="Delete slot" success="Slot deleted" danger onClose={close}
           onConfirm={async () => { await adminApi.remove('schedules', slot.id); await schedules.reload(); }}>
           <p>{slot.subjectCode}, {WEEKDAYS[slot.dayOfWeek]} at {formatTime(slot.startTime)}. Attendance already recorded for it is kept.</p>
         </ConfirmModal>

@@ -16,6 +16,7 @@ In many classrooms a student can be marked present by a classmate while they are
 ## Features
 
 **Students**
+- Mark their own attendance: scan the class QR code, then verify their face
 - Overall and subject-wise attendance, with classes conducted, attended and missed
 - How many classes they must attend, or can miss, to stay at the required minimum
 - Attendance history filtered by semester, subject, status and date
@@ -24,7 +25,8 @@ In many classrooms a student can be marked present by a classmate while they are
 
 **Faculty**
 - Today's classes, weekly timetable and assigned classes
-- Attendance sessions with camera verification, review of failed matches, and manual entry
+- Attendance sessions with a QR code that changes every 30 seconds and a register that updates live
+- Camera verification by faculty, review of failed matches, and manual entry
 - Corrections after closing, within a time limit set by the administrator
 - Records filtered by subject, class, status and date, with statistics per class and per student
 
@@ -240,6 +242,9 @@ API reference: [docs/API.md](docs/API.md)
 
 **Who was present**
 ![Classmates present in a lecture](docs/screenshots/student-who-was-present.png)
+
+**Attendance session with QR code**
+![Attendance session with QR code](docs/screenshots/faculty-session.png)
 
 **Faculty class statistics**
 ![Faculty class statistics](docs/screenshots/faculty-class.png)
