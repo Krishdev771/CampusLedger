@@ -41,7 +41,7 @@ test('blocks requests without the application header', async () => {
 });
 
 test('each role reaches only its own API', async () => {
-  const agents = { student: await app.signIn('aarav.mehta'), faculty: await app.signIn('meera.krishnan'), admin: await app.signIn('admin') };
+  const agents = { student: await app.signIn('krish.tanwar'), faculty: await app.signIn('meera.krishnan'), admin: await app.signIn('admin') };
   const paths = { student: '/api/student/summary', faculty: '/api/faculty/classes', admin: '/api/admin/overview' };
   for (const [role, agent] of Object.entries(agents)) {
     for (const [area, path] of Object.entries(paths)) {

@@ -6,12 +6,12 @@ import { after, before, test } from 'node:test';
 import { blankImage, face, groupPhoto } from './helpers/faces.js';
 import { startTestApp } from './helpers/testApp.js';
 
-let app, admin, faculty, otherFaculty, aarav, ananya, dev, classId, sessionId;
+let app, admin, faculty, otherFaculty, krish, ananya, dev, classId, sessionId;
 
 before(async () => {
   app = await startTestApp('attendance');
-  [admin, faculty, otherFaculty, aarav, ananya, dev] = await Promise.all(
-    ['admin', 'meera.krishnan', 'arjun.sethi', 'aarav.mehta', 'ananya.iyer', 'dev.malhotra'].map(app.signIn),
+  [admin, faculty, otherFaculty, krish, ananya, dev] = await Promise.all(
+    ['admin', 'meera.krishnan', 'arjun.sethi', 'krish.tanwar', 'ananya.iyer', 'dev.malhotra'].map(app.signIn),
   );
   const classes = (await faculty.get('/api/faculty/classes')).body;
   classId = classes.find((item) => item.subjectCode === 'CS251' && item.sectionName === 'A').id;
@@ -24,24 +24,24 @@ const verify = (image, studentId = '') =>
 const captures = async () => (await fs.readdir(path.join(app.storageDir, 'captures')).catch(() => [])).length;
 
 test('face enrolment needs consent, one clear face and a unique person', async () => {
-  assert.equal((await enrol(aarav, await face('one'))).body.error.code, 'CONSENT_REQUIRED');
-  await aarav.post('/api/student/face-consent');
+  assert.equal((await enrol(krish, await face('one'))).body.error.code, 'CONSENT_REQUIRED');
+  await krish.post('/api/student/face-consent');
   await ananya.post('/api/student/face-consent');
 
-  assert.equal((await enrol(aarav, await blankImage())).body.error.code, 'NO_FACE');
-  assert.equal((await enrol(aarav, groupPhoto)).body.error.code, 'MULTIPLE_FACES');
+  assert.equal((await enrol(krish, await blankImage())).body.error.code, 'NO_FACE');
+  assert.equal((await enrol(krish, groupPhoto)).body.error.code, 'MULTIPLE_FACES');
   for (const variant of [0, 1, 2]) {
-    const res = await enrol(aarav, await face('one', variant));
+    const res = await enrol(krish, await face('one', variant));
     assert.equal(res.status, 201, JSON.stringify(res.body));
     assert.equal(res.body.samples, variant + 1);
   }
-  assert.equal((await enrol(aarav, await face('two'))).body.error.code, 'SAMPLE_MISMATCH');
+  assert.equal((await enrol(krish, await face('two'))).body.error.code, 'SAMPLE_MISMATCH');
   assert.equal((await enrol(ananya, await face('one', 3))).body.error.code, 'FACE_ALREADY_ENROLLED');
   for (const variant of [0, 1, 2]) assert.equal((await enrol(ananya, await face('two', variant))).status, 201);
 });
 
 test('templates are encrypted in the database', async () => {
-  const [a, b] = await app.query('SELECT template FROM face_templates WHERE student_id = ? LIMIT 2', [aarav.user.id]);
+  const [a, b] = await app.query('SELECT template FROM face_templates WHERE student_id = ? LIMIT 2', [krish.user.id]);
   assert.equal(a.template.length, 128 * 4 + 28);
   assert.notDeepEqual(a.template, b.template);
 });
@@ -60,7 +60,7 @@ test('only the assigned faculty member can start a session, and only once', asyn
 test('verifies the right person, and only once', async () => {
   const res = await verify(await face('one', 3));
   assert.equal(res.body.outcome, 'matched', JSON.stringify(res.body));
-  assert.equal(res.body.student.studentId, aarav.user.id);
+  assert.equal(res.body.student.studentId, krish.user.id);
   assert.equal((await verify(await face('one', 1))).body.outcome, 'duplicate');
   const { total } = await app.queryOne('SELECT COUNT(*) AS total FROM attendance_records WHERE session_id = ?', [sessionId]);
   assert.equal(total, 1);
@@ -97,7 +97,7 @@ test('unrelated faculty cannot see or change the session', async () => {
 });
 
 test('students cannot see a session before it is closed', async () => {
-  assert.equal((await aarav.get(`/api/student/lectures/${sessionId}/classmates`)).status, 404);
+  assert.equal((await krish.get(`/api/student/lectures/${sessionId}/classmates`)).status, 404);
 });
 
 test('faculty resolve failures, then closing marks the rest absent', async () => {
@@ -135,10 +135,10 @@ test('corrections are audited and limited to the correction window', async () =>
 });
 
 test('classmates see verified names and roll numbers only', async () => {
-  const res = await aarav.get(`/api/student/lectures/${sessionId}/classmates`);
+  const res = await krish.get(`/api/student/lectures/${sessionId}/classmates`);
   assert.equal(res.body.lecture.present, 3);
   assert.equal(res.body.lecture.enrolled, 12);
-  assert.deepEqual(res.body.students.map((row) => row.fullName), ['Aarav Mehta', 'Ananya Iyer', 'Dev Malhotra']);
+  assert.deepEqual(res.body.students.map((row) => row.fullName), ['Krish Tanwar', 'Ananya Iyer', 'Dev Malhotra']);
   assert.deepEqual(Object.keys(res.body.students[0]).sort(), ['fullName', 'isMe', 'rollNumber']);
   const outsider = await app.signIn('farhan.ali');
   assert.equal((await outsider.get(`/api/student/lectures/${sessionId}/classmates`)).status, 403);
@@ -146,7 +146,7 @@ test('classmates see verified names and roll numbers only', async () => {
 
 test('withdrawing consent deletes templates and stored images', async () => {
   const before = await captures();
-  const res = await aarav.delete('/api/student/face-consent');
+  const res = await krish.delete('/api/student/face-consent');
   assert.deepEqual([res.body.consented, res.body.samples], [false, 0]);
   assert.ok(await captures() < before);
 });

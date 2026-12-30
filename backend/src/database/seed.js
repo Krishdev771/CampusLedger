@@ -12,7 +12,7 @@ const FACULTY = [
   ['Dr. Kavita Rao', 'kavita.rao', 'FAC103', 'Professor'],
 ];
 const STUDENTS = {
-  A: ['Aarav Mehta', 'Ananya Iyer', 'Dev Malhotra', 'Diya Nair', 'Ishaan Verma', 'Kabir Khanna', 'Meher Gill', 'Nikhil Joshi', 'Priya Menon', 'Rohan Das', 'Sana Qureshi', 'Tara Bose'],
+  A: ['Krish Tanwar', 'Ananya Iyer', 'Dev Malhotra', 'Diya Nair', 'Ishaan Verma', 'Kabir Khanna', 'Meher Gill', 'Nikhil Joshi', 'Priya Menon', 'Rohan Das', 'Sana Qureshi', 'Tara Bose'],
   B: ['Aditi Kulkarni', 'Farhan Ali', 'Gauri Patil', 'Harsh Vardhan', 'Kiara Dsouza', 'Manav Chawla', 'Neha Pillai', 'Om Prakash', 'Riya Banerjee', 'Varun Reddy'],
 };
 const SUBJECTS = {
@@ -137,7 +137,7 @@ export async function seed({ password = process.env.SEED_PASSWORD, log = console
   log('Sample data created. Every sample account uses the SEED_PASSWORD from backend/.env:');
   log('  Admin    admin@campusledger.test');
   log('  Faculty  meera.krishnan@campusledger.test');
-  log('  Student  aarav.mehta@campusledger.test');
+  log('  Student  krish.tanwar@campusledger.test');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

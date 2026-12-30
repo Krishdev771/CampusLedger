@@ -205,7 +205,7 @@ These exist only after `npm run db:seed`, which refuses to run in production. Th
 | --- | --- |
 | Administrator | `admin@campusledger.test` |
 | Faculty | `meera.krishnan@campusledger.test` |
-| Student | `aarav.mehta@campusledger.test` |
+| Student | `krish.tanwar@campusledger.test` |
 
 The sample people are invented and have no face data. Their past attendance is stored as manual entries.
 

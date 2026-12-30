@@ -5,7 +5,7 @@ import { startTestApp } from './helpers/testApp.js';
 let app, student;
 before(async () => {
   app = await startTestApp('student');
-  student = await app.signIn('aarav.mehta');
+  student = await app.signIn('krish.tanwar');
 });
 after(() => app.stop());
 
