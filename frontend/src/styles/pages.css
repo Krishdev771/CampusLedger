@@ -84,31 +84,55 @@ button.slot:hover { border-color: var(--accent); background: #fff; }
 .done-mark { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--present-soft); color: var(--present); }
 
 /* Sign in */
-.login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; background: #fff; }
-.login-intro { display: flex; flex-direction: column; gap: 48px; padding: 48px clamp(32px, 5vw, 80px); background: var(--navy-900); color: #fff; }
-.login-intro > div { margin-block: auto; }
+.login { display: grid; grid-template: "intro form" auto "features form" auto / minmax(0, 1fr) minmax(0, 1fr); min-height: 100dvh; background: #fff; }
+.login-intro { grid-area: intro; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: 48px clamp(32px, 5vw, 80px) 44px; background: var(--navy-900); color: #fff; }
 .login-intro h1 { max-width: 15ch; font-size: clamp(2.2rem, 3.6vw, 3.2rem); line-height: 1.08; }
-.login-intro ul { display: grid; gap: 24px; margin-top: 44px; }
-.login-intro li { display: flex; gap: 16px; }
-.login-intro li > span { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 12px; background: rgb(255 255 255 / 0.1); color: #cfdefb; }
-.login-intro li p { color: #b9c7e0; }
-.login-form { display: grid; place-items: center; padding: 40px 24px; }
-.login-form form { display: grid; gap: 20px; width: min(400px, 100%); }
-.login-form h2 { margin-bottom: 4px; font-size: 1.6rem; letter-spacing: -0.02em; }
-.login-form .button { min-height: 46px; }
-.login-form .field input:not([type='checkbox']) { height: 46px; }
-.login-form .control .icon-button { top: 3px; }
+/* Feature highlights: beside the form, or below it on small screens. */
+.login-features { grid-area: features; display: grid; gap: 14px; align-content: start; margin-top: -1px; padding: 1px clamp(32px, 5vw, 80px) 48px; background: var(--navy-900); color: #fff; }
+.login-features li { --tint: #7ddcb5; display: flex; gap: 18px; align-items: center; max-width: 560px; padding: 18px 20px; border: 1px solid rgb(255 255 255 / 0.1); border-radius: var(--radius); background: rgb(255 255 255 / 0.05); }
+.login-features li:nth-child(2) { --tint: #ffbe7d; }
+.login-features li:nth-child(3) { --tint: #c5b5ff; }
+.login-features li > span { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border: 1px solid color-mix(in srgb, var(--tint) 34%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--tint) 15%, transparent); color: var(--tint); }
+.login-features strong { display: block; font-size: 1.07rem; line-height: 1.35; letter-spacing: -0.008em; }
+.login-features p { margin-top: 3px; color: #c3cfe4; font-size: 0.95rem; text-wrap: pretty; }
+/* The sign-in card. */
+.login-form { --ink: #0b2560; --royal: #1c5bb0; --soft-ink: #3c5185; grid-area: form; display: grid; place-items: center; padding: 40px 24px; background: var(--page); color: var(--ink); }
+.login-form form { display: grid; gap: 20px; width: min(460px, 100%); padding: 32px 40px 36px; border: 1px solid #e3ebf9; border-radius: 20px; background: #fff; box-shadow: 0 2px 6px rgb(32 72 150 / 0.06), 0 18px 48px rgb(32 72 150 / 0.14); }
+.login-form form > div:first-child { text-align: center; }
+.login-form form > div:first-child::before { content: ''; display: block; height: 52px; margin-bottom: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b2560' stroke='%230b2560' stroke-width='0.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4L1.500 9 12 14l10.500-5z'/%3E%3Cpath d='M6 12.300v4.200c1.600 1.500 3.700 2.200 6 2.200s4.400-.7 6-2.200v-4.200l-6 2.900z'/%3E%3Cpath d='M20.700 10v5' stroke-width='1.200'/%3E%3C/svg%3E") center / 58px no-repeat, linear-gradient(#cfdcf4, #cfdcf4) 0 50% / calc(50% - 50px) 1px no-repeat, linear-gradient(#cfdcf4, #cfdcf4) 100% 50% / calc(50% - 50px) 1px no-repeat; }
+.login-form h2 { font-size: 2rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.login-form h2 + p { margin-top: 8px; color: var(--soft-ink); font-size: 1.03rem; }
+.login-form .field { gap: 8px; }
+.login-form .button { min-height: 52px; margin-top: 4px; border: 0; border-radius: 12px; background: linear-gradient(#2470c2, #12408f) #12408f; font-size: 1.05rem; font-weight: 620; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 8px 20px rgb(24 74 160 / 0.26); }
+.login-form .button:not(:disabled)::after { content: ''; width: 20px; height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.login-form .button:hover:not(:disabled) { background: linear-gradient(#1f63b0, #0e357a) #0e357a; }
+.login-form .button:active:not(:disabled) { background: #0e357a; box-shadow: none; }
+.login-form .hint { padding: 20px 0 0 36px; border-top: 1px solid #dfe8f7; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9' fill='%232268c4' stroke='none'/%3E%3Cpath d='M12 11.500v4.500M12 8h.01'/%3E%3C/svg%3E") 2px 27px / 24px no-repeat; color: var(--soft-ink); line-height: 1.6; text-wrap: pretty; }
+.login-form .field input:not([type='checkbox']) { height: 52px; padding-left: 46px; border-color: #bccbe8; border-radius: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b5fa8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5.500h14a1 1 0 011 1v11a1 1 0 01-1 1H5a1 1 0 01-1-1v-11a1 1 0 011-1zM4.500 7l7.500 6 7.500-6'/%3E%3C/svg%3E") 14px 50% / 20px no-repeat #f7f9fe; text-overflow: ellipsis; }
+.login-form .field input[name='password']:not([type='checkbox']) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b5fa8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 11h11a1 1 0 011 1v7a1 1 0 01-1 1h-11a1 1 0 01-1-1v-7a1 1 0 011-1zM8 11V8a4 4 0 018 0v3M12 14.500v2'/%3E%3C/svg%3E"); }
+.login-form .field input:not([type='checkbox']):hover { border-color: #8aa3d3; }
+.login-form .field input:not([type='checkbox']):focus-visible { border-color: var(--royal); background-color: #fff; box-shadow: 0 0 0 4px rgb(34 104 196 / 0.15); }
+.login-form .field ::placeholder { color: #55699a; }
+.login-form .control .icon-button { top: 6px; color: #3b5fa8; }
 .login-form .notice { margin: 0; }
 
 @media (max-width: 1100px) { .overview-top { grid-template-columns: minmax(0, 1fr); } .overview-top .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
-  .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .login { grid-template: "intro" auto "form" 1fr "features" auto / minmax(0, 1fr); }
   .login-intro { gap: 20px; padding: 24px; }
-  .login-intro ul { display: none; }
+  .login-features { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 24px; }
+  .login-features li { flex-direction: column; align-items: flex-start; gap: 14px; }
   .login-intro h1 { max-width: none; font-size: 1.5rem; }
-  .login-form { place-items: start center; padding: 32px 20px; }
+  .login-form { padding: 40px 24px; }
 }
 @media (max-width: 620px) {
+  .login-form { place-items: start center; padding: 28px 20px 32px; background: #fff; }
+  .login-form form { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .login-form ::placeholder { font-size: 15px; }
+  .login-form h2 { font-size: 1.8rem; }
+  .login-features { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px; }
+  .login-features li { flex-direction: row; gap: 14px; padding: 16px; }
+  .login-features li > span { width: 44px; height: 44px; }
   .overview-top .figures .figure-icon { display: none; }
   .overview-top .figure, .overview-top .figure:last-child { grid-column: auto; grid-template-columns: minmax(0, 1fr); padding: 12px; }
   .standing { gap: 18px; }
